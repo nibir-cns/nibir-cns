@@ -26,12 +26,12 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg">
-    <img src="profile/cards/stats-light.svg" width="49%" alt="Sample data. @nibir-cns past year, @nibir-ai public stars and repositories. Commits 428, PRs 67, Issues 14, Stars 92, Repos 26">
+    <img src="profile/cards/stats-light.svg" width="49%" alt="@nibir-cns past year, @nibir-ai public stars and repositories. Commits 541, PRs 77, Issues 0, Stars 15, Repos 29">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg">
-    <img src="profile/cards/languages-light.svg" width="49%" alt="Sample data. @nibir-ai language share by bytes. Python 46%, TypeScript 24%, Kotlin 17%, Rust 9%, Other 4%">
+    <img src="profile/cards/languages-light.svg" width="49%" alt="@nibir-ai language share by bytes. Python 33%, Kotlin 24%, TypeScript 16%, Rust 11%, Other 16%">
   </picture>
 </p>
 
@@ -39,7 +39,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg">
-    <img src="profile/cards/streak-light.svg" width="100%" alt="Sample data. @nibir-cns. Contributions 606 (18 Dec 2025 - 17 Dec 2026). Current streak 6 (12 Dec - 17 Dec 2026). Longest streak 20 (2 Jul - 21 Jul 2026)">
+    <img src="profile/cards/streak-light.svg" width="100%" alt="@nibir-cns. Contributions 996 (18 Dec 2025 - 17 Dec 2026). Current streak 4 (14 Dec - 17 Dec 2026). Longest streak 7 (16 Apr - 22 Apr 2026)">
   </picture>
 </p>
 
