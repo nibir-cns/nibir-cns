@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { animate, icon, rect, repeat, square } from './drawing.mjs'
+import { animate, icon, motion, rect, repeat, square } from './drawing.mjs'
 
 // Seven rows, each packed into five bits.
 const alphabet = {
@@ -31,61 +31,82 @@ const alphabet = {
   Z: [31, 1, 2, 4, 8, 16, 31],
 }
 
-export async function portrait({ file, crop, highlightWhite, silhouette }) {
+// Interpolate the supplied outline in source coordinates so the background
+// rings stay separate from the edge of the mask.
+function bounds(outline, y) {
+  if (!outline) return [-Infinity, Infinity]
+  const index = outline.findIndex(([row]) => row >= y)
+  if (index < 1) return [Infinity, -Infinity]
+  const [a, left, right] = outline[index - 1]
+  const [b, nextLeft, nextRight] = outline[index]
+  const t = (y - a) / (b - a)
+  return [left + (nextLeft - left) * t, right + (nextRight - right) * t]
+}
+
+const pitch = 9
+const side = 40 * pitch
+export async function portrait({ file, crop, levels, outline }) {
   const pixels = await sharp(new URL(file, import.meta.url).pathname)
     .extract(crop)
-    .resize(40, 40)
+    .resize(side, side)
     .greyscale()
+    .sharpen({ sigma: 1.2, m1: 0.4, m2: 1.7 })
     .raw()
     .toBuffer()
+  const rows = Array.from({ length: side }, (_, y) =>
+    bounds(outline, crop.top + ((y + 0.5) * crop.height) / side),
+  )
   return Array.from(pixels, (v, i) => {
-    const y = Math.floor(i / 40)
-    // Optional row widths isolate a head against a patterned background.
-    if (silhouette) {
-      const n = silhouette.findIndex(([row]) => row >= y)
-      const [a, u] = silhouette[Math.max(0, n - 1)],
-        [b, w] = silhouette[n]
-      if (Math.abs((i % 40) - 19.5) > u + ((w - u) * (y - a)) / (b - a || 1)) return 0
-    } else if (v > 240) return 0
-    const tone = highlightWhite ? v : 255 - v
-    return 1 + [25, 45, 70, 110, 155, 210].filter((t) => tone >= t).length
+    const [left, right] = rows[Math.floor(i / side)]
+    const x = crop.left + (((i % side) + 0.5) * crop.width) / side
+    if (x < left - 5 || x > right + 5) return v < 78 ? 0 : 1
+    if ((x < left || x > right) && v < 115) return 0
+    return 2 + levels.filter((t) => v >= t).length
   })
 }
 
-function between(a, b) {
-  return (
-    '#' +
-    [1, 3, 5]
-      .map((i) =>
-        Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2)
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  )
-}
-
-export function header(config, pixels, { squares: s, border, text: ink, secondary: muted }, text) {
-  const { name, username, location, role } = config
-  if (!/^[A-Z]{1,8}$/.test(name)) throw Error('Use 1 to 8 capital letters for the header')
-  const shades = [
-    s[0],
-    s[1],
-    between(s[1], s[2]),
-    s[2],
-    between(s[2], s[3]),
-    s[3],
-    between(s[3], s[4]),
-    s[4],
-  ]
-  let body = repeat(1600, (i) => {
+// A tile still pops as one square. Preserve thin strokes within the tile
+// by grouping adjacent samples of the same shade into horizontal runs.
+function mosaic(pixels, colors) {
+  const cells = repeat(1600, (i) => {
     const x = i % 40,
       y = Math.floor(i / 40)
-    return square(31 + x * 9, 31 + y * 9, 7.6, shades[pixels[i]], (x + y) * 13)
+    const runs = colors.map(() => '')
+    const counts = colors.map(() => 0)
+    for (let row = 0; row < pitch; row++) {
+      const start = (y * pitch + row) * side + x * pitch
+      for (let col = 0; col < pitch;) {
+        const shade = pixels[start + col]
+        let width = 1
+        while (col + width < pitch && pixels[start + col + width] === shade) width++
+        counts[shade] += width
+        runs[shade] += 'M' + col + ' ' + row + 'h' + width + 'v1h-' + width + 'Z'
+        col += width
+      }
+    }
+    const base = counts.indexOf(Math.max(...counts))
+    const details = runs
+      .map((d, k) => (d && k !== base ? `<path fill="${colors[k]}" d="${d}"/>` : ''))
+      .join('')
+    const delay = (x + y) * 13
+    // Slight overlap keeps fractional browser scaling from drawing seams through the emblem.
+    const left = 30.75 + x * pitch,
+      top = 30.75 + y * pitch
+    if (!details) return rect(left, top, 9.5, 9.5, colors[base], 1, motion('pop', delay))
+    const tile = `<g transform="translate(${left} ${top}) scale(1.05556)" clip-path="url(#cell)">${rect(0, 0, 9, 9, colors[base], 0)}${details}</g>`
+    return animate(tile, delay)
   })
+  return `<defs><clipPath id="cell">${rect(0, 0, 9, 9, 'white', 0.6)}</clipPath></defs><g id="portrait">${cells}</g>\n`
+}
+
+export function header(config, pixels, theme, text, title) {
+  const { squares: s, border, text: ink, secondary: muted, accent } = theme
+  const { name, username, location, role } = config
+  if (!/^[A-Z]{1,8}$/.test(name)) throw Error('Use 1 to 8 capital letters for the header')
+  let body = mosaic(pixels, [s[0], s[1], ...theme.portrait])
   body += rect(421, 32, 2, 356, border)
   body += animate(
-    icon('github', 465, 39, 32, ink) + text(512, 64, '@' + username, 25, muted, 650),
+    icon('github', 465, 39, 32, ink) + text(512, 64, '@' + username, 25, muted),
     150,
     'fade',
   )
@@ -105,16 +126,16 @@ export function header(config, pixels, { squares: s, border, text: ink, secondar
     const bg = square(x, y, pitch * 0.84, s[seed % 10 < 7 ? 0 : 1], 7 * col + 10 * row)
     return (
       bg +
-      (bit ? square(x, y, pitch * 0.84, s[3], 390 + (col * 1100) / gridCols + row * 12, 'light') : '')
+      (bit ? square(x, y, pitch * 0.84, s[4], 390 + (col * 1100) / gridCols + row * 12, 'light') : '')
     )
   })
   body += animate(
-    icon('code', 465, 330, 36, s[4]) + text(518, 358, role, 30, ink, 700, 'start', 320),
+    icon('code', 465, 330, 36, accent) + title(518, 358, role, 30, ink, 'start', 320),
     600,
     'fade',
   )
   body += animate(
-    icon('pin', 877, 330, 34, s[4]) + text(925, 357, location, 28, muted, 550, 'start', 315),
+    icon('pin', 877, 330, 34, accent) + text(925, 357, location, 28, muted, 'start', 315),
     850,
     'fade',
   )

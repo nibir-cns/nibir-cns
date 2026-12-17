@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises'
 import * as icons from 'simple-icons'
 import subsetFont from 'subset-font'
+import config from './config.json' with { type: 'json' }
 
 const logos = new Map(Object.values(icons).map((icon) => [icon.slug, icon.path]))
-const font = await readFile(
-  new URL(
-    '../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
-    import.meta.url,
-  ),
-)
+
+const fonts = {}
+for (const [role, font] of Object.entries(config.fonts)) {
+  fonts[role] = { ...font, data: await readFile(new URL('./fonts/' + font.file, import.meta.url)) }
+}
 const subsets = new Map()
 const lines = {
   repo: 'M5 20V5Q5 3 7 3H19V21H7Q5 21 5 19T7 17H19M9 7H15M9 11H13',
@@ -49,7 +49,7 @@ export const icon = (id, x, y, size, color) => {
 // Base attributes always describe the complete card, even without animation support.
 function css(accent, flash, bright) {
   return `
-text {font-family:'JetBrains Mono',monospace;font-variant-ligatures:none}
+text {font-variant-ligatures:none;font-synthesis:none}
 @media (prefers-reduced-motion: no-preference) {
   .pop,.flip,.drop,.draw,.light,.run,.fade {
     transform-box:fill-box;transform-origin:center;
@@ -96,51 +96,63 @@ text {font-family:'JetBrains Mono',monospace;font-variant-ligatures:none}
 }`
 }
 
-export function drawing(theme, mode) {
+export function drawing(theme) {
   const { text: ink, secondary: muted, squares: s, card, border } = theme
-  const glyphs = new Set()
-  function text(x, y, label, size = 24, color = ink, weight = 500, anchor = 'start', limit = Infinity) {
-    for (const c of String(label)) glyphs.add(c)
-    size = Math.min(size, Math.floor(limit / (String(label).length * 0.61)))
-    return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${esc(label)}</text>`
+  const glyphs = { heading: new Set(), body: new Set() }
+  function labelFor(role) {
+    const { family, weight } = fonts[role]
+    return (x, y, label, size = 24, color = ink, anchor = 'start', limit = Infinity) => {
+      for (const c of String(label)) glyphs[role].add(c)
+      size = Math.min(size, Math.floor(limit / (String(label).length * 0.61)))
+      return `<text x="${x}" y="${y}" font-size="${size}" font-family="${family}, monospace" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${esc(label)}</text>`
+    }
   }
+  const text = labelFor('body')
+  const title = labelFor('heading')
   function heading(w, id, label, suffix = '', sample = false) {
     let end = w - 34
     let tail = ''
     if (sample) {
       end -= 143
-      tail =
-        rect(end, 22, 143, 34, s[0], 7) + text(end + 71, 46, 'Sample data', 18, muted, 600, 'middle')
+      tail = rect(end, 22, 143, 34, s[0], 7) + text(end + 71, 46, 'Sample data', 18, muted, 'middle')
     } else {
       end -= 60
       tail = repeat(3, (i) => square(end + 22 * i, 31, 16, s[i + 1], i * 120))
     }
     if (suffix) {
-      tail += text(end - 18, 46, suffix, 20, muted, 500, 'end')
+      tail += text(end - 18, 46, suffix, 20, muted, 'end')
       end -= suffix.length * 12 + 18
     }
     const start = 96 + label.length * 17
     return (
-      icon(id, 34, 23, 31, s[4]) +
-      text(81, 48, label, 28, ink, 750) +
+      icon(id, 34, 23, 31, theme.accent) +
+      title(81, 48, label, 28, ink) +
       rect(start, 38, Math.max(0, end - start - 19), 2, border, 1) +
       tail
     )
   }
   async function svg(w, h, alt, content) {
-    const chars = [...glyphs].sort().join('')
-    if (!subsets.has(chars))
-      subsets.set(chars, (await subsetFont(font, chars, { targetFormat: 'woff2' })).toString('base64'))
-    glyphs.clear()
+    let faces = ''
+    for (const [role, used] of Object.entries(glyphs)) {
+      if (!used.size) continue
+      const { family, weight, data } = fonts[role]
+      const chars = [...used].sort().join('')
+      const key = role + ':' + chars
+      if (!subsets.has(key)) {
+        const bytes = await subsetFont(data, chars, { targetFormat: 'woff2' })
+        subsets.set(key, bytes.toString('base64'))
+      }
+      faces += `@font-face{font-family:'${family}';src:url(data:font/woff2;base64,${subsets.get(key)}) format('woff2');font-weight:${weight}}\n`
+      used.clear()
+    }
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
 <title>${esc(alt)}</title>
 <style>
-@font-face{font-family:'JetBrains Mono';src:url(data:font/woff2;base64,${subsets.get(chars)}) format('woff2');font-weight:100 800}
-${css(s[3], mode === 'dark' ? ink : s[1], s[4])}
+${faces}${css(s[4], theme.accent, s[4])}
 </style>
 ${rect(1, 1, w - 2, h - 2, card, 21, `stroke="${border}" stroke-width="2"`)}
 ${content}
 </svg>\n`
   }
-  return { text, heading, svg }
+  return { text, title, heading, svg }
 }

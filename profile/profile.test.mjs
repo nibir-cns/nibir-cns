@@ -119,3 +119,28 @@ test('README embeds paired self-contained SVGs with working local paths', async 
     assert.ok(meta.width && meta.height)
   }
 })
+
+test('cards embed the selected Nerd Fonts for exactly the roles used', async () => {
+  for (const mode of ['light', 'dark']) {
+    const load = async (name) =>
+      readFile(new URL('./cards/' + name + '-' + mode + '.svg', import.meta.url), 'utf8')
+    const about = await load('about')
+    for (const { family } of Object.values(config.fonts)) {
+      assert.ok(about.includes("@font-face{font-family:'" + family + "'"))
+      assert.ok(about.includes('font-family="' + family + ', monospace"'))
+    }
+    assert.match(about, /font-family="JetBrainsMono Nerd Font, monospace"[^>]*>git log --graph</)
+    assert.match(about, /font-family="CaskaydiaCove Nerd Font, monospace"[^>]*>\w{7}</)
+    assert.equal(((await load('link-1')).match(/@font-face/g) || []).length, 1)
+  }
+})
+
+test('the avatar retains fine strokes inside its 40 by 40 animated tiles', async () => {
+  for (const mode of ['light', 'dark']) {
+    const svg = await readFile(new URL('./cards/header-' + mode + '.svg', import.meta.url), 'utf8')
+    const mosaic = svg.split('<g id="portrait">')[1].split('\n')[0]
+    assert.equal((mosaic.match(/class="pop"/g) || []).length, 1600)
+    assert.ok(mosaic.includes('clip-path="url(#cell)"'))
+    for (const color of config.themes[mode].portrait) assert.ok(mosaic.includes(color))
+  }
+})

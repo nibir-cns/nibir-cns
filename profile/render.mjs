@@ -55,8 +55,8 @@ function wrap(message, max = 40) {
 }
 
 for (const [mode, theme] of Object.entries(config.themes)) {
-  const { squares: s, border, card: paper, text: ink, secondary: muted } = theme
-  const { text, heading, svg } = drawing(theme, mode)
+  const { squares: s, border, accent, text: ink, secondary: muted } = theme
+  const { text, title: headingText, heading, svg } = drawing(theme)
   async function save(id, w, h, alt, body, url) {
     cards.set(id, { id, alt, url, width: w === 1280 ? 100 : w === 630 ? 49 : 23 })
     await writeFile(path('cards/' + id + '-' + mode + '.svg'), await svg(w, h, alt, body))
@@ -66,7 +66,7 @@ for (const [mode, theme] of Object.entries(config.themes)) {
     1280,
     420,
     [config.name, config.role, config.location].join(' · '),
-    header(config, pixels, theme, text),
+    header(config, pixels, theme, text, headingText),
   )
 
   let log = heading(1280, 'log', 'git log --graph')
@@ -76,11 +76,11 @@ for (const [mode, theme] of Object.entries(config.themes)) {
       delay = i * 355
     if (i) log += rect(48, y - 59, 4, 41, s[2], 1, motion('draw', delay - 280))
     log += square(39, y - 19, 22, s[i ? 2 : 3], delay)
-    let row = text(84, y, hash, 24, s[4], 700)
-    if (!i) row += text(214, y, '(HEAD -> main)', 22, s[4], 750)
+    let row = text(84, y, hash, 24, s[4])
+    if (!i) row += text(214, y, '(HEAD -> main)', 22, s[4])
     const x = i ? 214 : 419
-    row += text(x, y, message, 23, ink, 550, 'start', 1047 - x)
-    row += text(1243, y, date, 22, muted, 500, 'end', 182)
+    row += text(x, y, message, 23, ink, 'start', 1047 - x)
+    row += text(1243, y, date, 22, muted, 'end', 182)
     log += animate(row, delay + 90, 'fade')
   }
   await save(
@@ -98,7 +98,7 @@ for (const [mode, theme] of Object.entries(config.themes)) {
     const tile =
       rect(x, y, 141, 141, s[0], 13) +
       icon(slug, x + 42, y + 24, 57, ink) +
-      text(x + 70.5, y + 116, name, 21, ink, 650, 'middle', 125)
+      text(x + 70.5, y + 116, name, 21, ink, 'middle', 125)
     stack += animate(tile, i * 88, 'flip')
   }
   await save(
@@ -114,7 +114,7 @@ for (const [mode, theme] of Object.entries(config.themes)) {
   for (const [i, [name, num]] of stats.entries()) {
     const x = 85 + 115 * i,
       blocks = num ? Math.max(1, Math.round((9 * Math.log1p(num)) / Math.log1p(peak))) : 0
-    towers += text(x, 331, name, 21, muted, 650, 'middle')
+    towers += text(x, 331, name, 21, muted, 'middle')
     for (let j = 0; j < blocks; j++) {
       const color = s[1 + Math.floor((3 * j) / Math.max(1, blocks - 1))]
       towers += repeat(4, (k) =>
@@ -122,7 +122,7 @@ for (const [mode, theme] of Object.entries(config.themes)) {
       )
     }
     towers += animate(
-      text(x, 282 - blocks * 20, format(num), 27, ink, 800, 'middle', 104),
+      text(x, 282 - blocks * 20, format(num), 27, ink, 'middle', 104),
       i * 95 + blocks * 97 + 70,
       'fade',
     )
@@ -130,16 +130,7 @@ for (const [mode, theme] of Object.entries(config.themes)) {
   towers += rect(33, 302, 564, 2, border)
   const activity = '@' + config.activityUser,
     owner = '@' + config.repositoryOwner
-  towers += text(
-    315,
-    373,
-    activity + ' (year)  ·  ' + owner + ' (all time)',
-    18,
-    muted,
-    500,
-    'middle',
-    565,
-  )
+  towers += text(315, 373, activity + ' (year)  ·  ' + owner + ' (all time)', 18, muted, 'middle', 565)
   await save(
     'stats',
     630,
@@ -164,13 +155,13 @@ for (const [mode, theme] of Object.entries(config.themes)) {
     const y = 220 + (i - (languages.length - 1) / 2) * 50
     lang += animate(
       square(329, y - 17, 19, colors[i]) +
-        text(363, y, name, 22, ink, 600, 'start', 173) +
-        text(595, y, value + '%', 23, ink, 750, 'end'),
+        text(363, y, name, 22, ink, 'start', 173) +
+        text(595, y, value + '%', 23, ink, 'end'),
       i * 250,
       'fade',
     )
   })
-  lang += text(315, 373, owner + ' / source bytes, excluding forks', 18, muted, 500, 'middle', 560)
+  lang += text(315, 373, owner + ' / source bytes, excluding forks', 18, muted, 'middle', 560)
   await save(
     'languages',
     630,
@@ -205,7 +196,6 @@ for (const [mode, theme] of Object.entries(config.themes)) {
         new Date(day).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }),
         18,
         muted,
-        550,
       )
     }
     graph += square(x, y, 12, s[level], i * 3)
@@ -227,9 +217,9 @@ for (const [mode, theme] of Object.entries(config.themes)) {
   for (const [i, [name, num, dates]] of metrics.entries()) {
     const y = 101 + i * 78
     graph += animate(
-      text(951, y, name, 21, ink, 650) +
-        text(1243, y, num, 28, s[4], 800, 'end') +
-        text(951, y + 29, dates, 18, muted, 500, 'start', 292),
+      text(951, y, name, 21, ink) +
+        text(1243, y, num, 28, s[4], 'end') +
+        text(951, y + 29, dates, 18, muted, 'start', 292),
       250 + i * 400,
       'fade',
     )
@@ -253,8 +243,8 @@ for (const [mode, theme] of Object.entries(config.themes)) {
     const lines = wrap(p.description)
     const spacing = Math.min(32, 82 / lines.length)
     let item = animate(
-      icon('repo', 33, 30, 34, s[4]) +
-        text(85, 58, p.name, 33, ink, 800, 'start', 448) +
+      icon('repo', 33, 30, 34, accent) +
+        headingText(85, 58, p.name, 33, ink, 'start', 448) +
         icon('arrow', 561, 30, 33, muted),
       0,
       'fade',
@@ -262,20 +252,19 @@ for (const [mode, theme] of Object.entries(config.themes)) {
     item += animate(
       lines
         .map((line, j) =>
-          text(34, 108 + j * spacing, line, Math.min(23, spacing * 0.85), muted, 500, 'start', 561),
+          text(34, 108 + j * spacing, line, Math.min(23, spacing * 0.85), muted, 'start', 561),
         )
         .join(''),
       240,
       'fade',
     )
-    item +=
-      square(35, 187, 17, s[3], 520) + animate(text(64, 203, p.language, 22, ink, 700), 540, 'fade')
+    item += square(35, 187, 17, s[3], 520) + animate(text(64, 203, p.language, 22, ink), 540, 'fade')
     let right = 596
     for (const [j, tag] of [...p.tags].reverse().entries()) {
       const width = 24 + tag.length * 12
       right -= width
       item += animate(
-        rect(right, 176, width, 38, s[0], 7) + text(right + width / 2, 202, tag, 19, ink, 550, 'middle'),
+        rect(right, 176, width, 38, s[0], 7) + text(right + width / 2, 202, tag, 19, ink, 'middle'),
         830 - 125 * j,
       )
       right -= 10
@@ -291,16 +280,16 @@ for (const [mode, theme] of Object.entries(config.themes)) {
   }
   for (const [i, { title, icon: slug, url }] of config.links.entries()) {
     const button =
-      animate(icon(slug, 23, 25, 36, s[4]), 50) +
-      animate(text(76, 52, title, 24, ink, 700, 'start', 174), 210, 'fade') +
+      animate(icon(slug, 23, 25, 36, accent), 50) +
+      animate(headingText(76, 52, title, 24, ink, 'start', 174), 210, 'fade') +
       animate(icon('arrow', 259, 31, 23, muted), 430)
     await save('link-' + (i + 1), 296, 86, title + ' · ' + url.replace('mailto:', ''), button, url)
   }
   const footer =
-    icon('terminal', 34, 34, 33, s[4]) +
-    text(85, 59, 'git push origin main', 24, ink, 650) +
+    icon('terminal', 34, 34, 33, accent) +
+    headingText(85, 59, 'git push origin main', 24, ink) +
     repeat(34, (i) => square(415 + i * 15, 44, 12, s[1 + Math.floor(i / 10)], i * 47)) +
-    animate(text(1243, 59, 'Everything up-to-date', 23, muted, 600, 'end'), 1750, 'fade')
+    animate(text(1243, 59, 'Everything up-to-date', 23, muted, 'end'), 1750, 'fade')
   await save('footer', 1280, 100, 'git push origin main — Everything up-to-date', footer)
 }
 

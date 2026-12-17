@@ -7,9 +7,18 @@
   "location": "Kolkata, India",
   "photo": {
     "file": "avatar.jpg",
-    "crop": { "left": 111, "top": 106, "width": 410, "height": 410 },
-    "highlightWhite": true,
-    "silhouette": [[0,0],[2,3],[3,7],[5,9],[8,11],[12,12],[20,12],[25,11],[30,10],[33,8],[37,8],[39,10]]
+    "crop": { "left": 66, "top": 88, "width": 500, "height": 500 },
+    "levels": [65, 112, 150, 185, 215, 235],
+    "outline": [
+      [135,310,323], [140,283,348], [150,258,375], [170,234,397],
+      [193,218,414], [219,209,424], [260,204,428], [304,207,425],
+      [342,213,420], [375,222,409], [412,239,395], [454,243,389],
+      [486,240,394], [510,222,408], [538,179,449], [565,127,503], [588,70,565]
+    ]
+  },
+  "fonts": {
+    "heading": { "family": "JetBrainsMono Nerd Font", "file": "JetBrainsMonoNerdFont-Bold.woff2", "weight": 700 },
+    "body": { "family": "CaskaydiaCove Nerd Font", "file": "CaskaydiaCoveNerdFont-Regular.woff2", "weight": 400 }
   },
   "about": [
     { "message": "build: turn CigLog entries into offline stories", "date": "today" },
@@ -53,12 +62,16 @@
   ],
   "themes": {
     "light": {
-      "card": "#FBF3EC", "border": "#EAD3CC", "text": "#1E0B0C", "secondary": "#7A5E5A",
-      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+      "card": "#FFFFFF", "border": "#CDD7D6", "text": "#102542", "secondary": "#445970",
+      "accent": "#F87060",
+      "squares": ["#EFF3F3", "#CDD7D6", "#B3A394", "#F87060", "#102542"],
+      "portrait": ["#102542", "#213D5A", "#405A74", "#617892", "#F87060", "#FFBEAB", "#FFFFFF"]
     },
     "dark": {
-      "card": "#140A0B", "border": "#2E1A1C", "text": "#FBF3EC", "secondary": "#A98F8B",
-      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+      "card": "#181D27", "border": "#354339", "text": "#E7EFD1", "secondary": "#B0BEAE",
+      "accent": "#69B578",
+      "squares": ["#212D31", "#254D32", "#3A7D44", "#69B578", "#D0DB97"],
+      "portrait": ["#0B111A", "#182E25", "#254D32", "#3A7D44", "#69B578", "#B3D381", "#EEF9C4"]
     }
   }
 }
