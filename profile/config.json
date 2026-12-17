@@ -1,0 +1,64 @@
+{
+  "username": "nibir-cns",
+  "activityUser": "nibir-cns",
+  "repositoryOwner": "nibir-ai",
+  "name": "NIBIR",
+  "role": "A.I Engineer",
+  "location": "Kolkata, India",
+  "photo": {
+    "file": "avatar.jpg",
+    "crop": { "left": 111, "top": 106, "width": 410, "height": 410 },
+    "highlightWhite": true,
+    "silhouette": [[0,0],[2,3],[3,7],[5,9],[8,11],[12,12],[20,12],[25,11],[30,10],[33,8],[37,8],[39,10]]
+  },
+  "about": [
+    { "message": "build: turn CigLog entries into offline stories", "date": "today" },
+    { "message": "learn: compare daily habits in small samples", "date": "this week" },
+    { "message": "ship: release Rehearsal for previewing issue edits", "date": "13 Nov 2026" },
+    { "message": "init: start nibir-ai with a NumPy autograd engine", "date": "Mar 2026" }
+  ],
+  "stack": [
+    ["Python", "python"], ["PyTorch", "pytorch"], ["NumPy", "numpy"], ["OpenCV", "opencv"],
+    ["Ollama", "ollama"], ["FastAPI", "fastapi"], ["Docker", "docker"], ["Linux", "linux"],
+    ["TypeScript", "typescript"], ["Node.js", "nodedotjs"], ["Kotlin", "kotlin"], ["Android", "android"],
+    ["Rust", "rust"], ["SQLite", "sqlite"], ["Bash", "gnubash"], ["Git", "git"]
+  ],
+  "projects": [
+    {
+      "name": "relay", "url": "https://github.com/nibir-ai/relay",
+      "description": "Test API endpoints in a workspace that runs alongside your backend.",
+      "language": "Python", "tags": ["FastAPI", "OpenAPI"]
+    },
+    {
+      "name": "CigLog", "url": "https://github.com/nibir-ai/CigLog",
+      "description": "Log cigarettes in one tap and explore patterns in a private, offline journal.",
+      "language": "Kotlin", "tags": ["Android", "Local-first"]
+    },
+    {
+      "name": "runvow", "url": "https://github.com/nibir-ai/runvow",
+      "description": "Preview issue edits, approve the plan and verify exactly what changed.",
+      "language": "Python", "tags": ["CLI", "Automation"]
+    },
+    {
+      "name": "7codex", "url": "https://github.com/nibir-ai/7codex",
+      "description": "Scan a book’s ISBN and keep bookmarks, notes and passages together.",
+      "language": "TypeScript", "tags": ["Android", "Web"]
+    }
+  ],
+  "links": [
+    { "title": "GitHub", "icon": "github", "url": "https://github.com/nibir-cns" },
+    { "title": "Repositories", "icon": "repo", "url": "https://github.com/nibir-ai?tab=repositories" },
+    { "title": "Stars", "icon": "star", "url": "https://github.com/nibir-cns?tab=stars" },
+    { "title": "Email", "icon": "gmail", "url": "mailto:nibir.cns@gmail.com" }
+  ],
+  "themes": {
+    "light": {
+      "card": "#FBF3EC", "border": "#EAD3CC", "text": "#1E0B0C", "secondary": "#7A5E5A",
+      "squares": ["#F1E2DD", "#F7C6BF", "#F08A80", "#E1141A", "#9A0B10"]
+    },
+    "dark": {
+      "card": "#140A0B", "border": "#2E1A1C", "text": "#FBF3EC", "secondary": "#A98F8B",
+      "squares": ["#24100F", "#5A0D12", "#9A1218", "#E1141A", "#FF5A5E"]
+    }
+  }
+}
