@@ -39,7 +39,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg">
-    <img src="profile/cards/streak-light.svg" width="100%" alt="@nibir-cns. Contributions 1,000 (19 Dec 2025 - 18 Dec 2026). Current streak 0 (No active days). Longest streak 7 (16 Apr - 22 Apr 2026)">
+    <img src="profile/cards/streak-light.svg" width="100%" alt="@nibir-cns. Contributions 1,000 (20 Dec 2025 - 19 Dec 2026). Current streak 0 (No active days). Longest streak 7 (16 Apr - 22 Apr 2026)">
   </picture>
 </p>
 
